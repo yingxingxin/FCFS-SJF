@@ -1,0 +1,89 @@
+// A C++ program that computes turnaround time and average wait time
+// for the processes listed in Q2 for FCFS and SJF scheduling.
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <iomanip>
+using namespace std;
+
+struct Process {
+    int id;
+    int burstTime;
+    int priority;
+    int waitingTime;
+    int turnaroundTime;
+};
+
+void calculateFCFS(vector<Process>& processes) {
+    int currentTime = 0;
+    
+    for (int i = 0; i < processes.size(); i++) {
+        processes[i].waitingTime = currentTime;
+        processes[i].turnaroundTime = currentTime + processes[i].burstTime;
+        currentTime += processes[i].burstTime;
+    }
+}
+
+void calculateSJF(vector<Process>& processes) {
+    // Sort processes by burst time (Shortest Job First)
+    sort(processes.begin(), processes.end(), [](const Process& a, const Process& b) {
+        return a.burstTime < b.burstTime;
+    });
+    
+    int currentTime = 0;
+    
+    for (int i = 0; i < processes.size(); i++) {
+        processes[i].waitingTime = currentTime;
+        processes[i].turnaroundTime = currentTime + processes[i].burstTime;
+        currentTime += processes[i].burstTime;
+    }
+}
+
+void displayResults(const vector<Process>& processes, const string& algorithm) {
+    cout << "\n----------------- " << algorithm << " -----------------" << endl;
+    cout << "Process ID | Waiting Time | Turnaround Time" << endl;
+    
+    double totalWaitingTime = 0;
+    double totalTurnaroundTime = 0;
+    
+    for (const auto& p : processes) {
+        cout << setw(10) << p.id << " | " 
+             << setw(12) << p.waitingTime << " | " 
+             << setw(15) << p.turnaroundTime << endl;
+        
+        totalWaitingTime += p.waitingTime;
+        totalTurnaroundTime += p.turnaroundTime;
+    }
+    
+    cout << "\nAverage Waiting Time: " 
+         << fixed << setprecision(2) 
+         << totalWaitingTime / processes.size() << " ms" << endl;
+    
+    cout << "Average Turnaround Time: " 
+         << fixed << setprecision(2) 
+         << totalTurnaroundTime / processes.size() << " ms" << endl;
+}
+
+int main() {
+    // Process data from Q2
+    vector<Process> processesFCFS = {
+        {1, 2, 2, 0, 0},
+        {2, 1, 1, 0, 0},
+        {3, 8, 4, 0, 0},
+        {4, 4, 2, 0, 0},
+        {5, 5, 3, 0, 0}
+    };
+    
+    // Create a copy for SJF
+    vector<Process> processesSJF = processesFCFS;
+    
+    // Calculate FCFS
+    calculateFCFS(processesFCFS);
+    displayResults(processesFCFS, "FCFS");
+    
+    // Calculate SJF
+    calculateSJF(processesSJF);
+    displayResults(processesSJF, "SJF");
+    
+    return 0;
+}
